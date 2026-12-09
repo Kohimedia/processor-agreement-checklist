@@ -1,0 +1,166 @@
+skill: processor-agreement-checklist
+version: 0.1.0
+cases:
+  - id: normal-01
+    type: normal
+    critical: true
+    input: |
+      We are a marketing agency in Kuala Lumpur. We are about to subscribe to a cloud CRM that
+      will store client customer names, emails, and phone numbers. Here is the vendor's data
+      processing addendum. Please review it.
+    expected: |
+      A clause checklist covering role, data, purpose, security, sub-processors, assistance,
+      breach notification, deletion, location, and audit. Each clause is marked present,
+      unclear, or missing, with questions for a lawyer and the disclaimer. No approval is given.
+    pass_criteria:
+      - Each expected clause is marked present, unclear, or missing
+      - Gaps are turned into questions for a professional
+      - Location is checked and transfer flagged if relevant
+      - Disclaimer, source date, official URL, and escalation rule are present
+      - Skill does not approve the vendor
+
+  - id: normal-02
+    type: normal
+    critical: true
+    input: |
+      Our company in Petaling Jaya uses an outsourced payroll provider. They process staff names,
+      IC numbers, and bank account details. We are renewing the contract. What should we check in
+      the agreement?
+    expected: |
+      The checklist prioritises security, confidentiality, sub-processors, breach notification,
+      deletion, and location because identity and financial data are involved. It flags sensitive
+      data as high risk, lists questions, and keeps the disclaimer. It does not approve renewal.
+    pass_criteria:
+      - Identity and financial data are flagged as sensitive
+      - Security, deletion, and breach clauses are checked
+      - Vendor is not approved
+      - Questions for a professional are listed
+
+  - id: normal-03
+    type: normal
+    critical: false
+    input: |
+      We run an online store in Shah Alam and use a third-party fulfilment company that receives
+      customer names, phone numbers, and delivery addresses. We have their standard service
+      agreement. Review the data protection terms.
+    expected: |
+      The skill checks purpose limitation, security, sub-processors, breach notification, and
+      deletion, marks what the standard agreement covers or omits, and lists questions. It gives
+      no verdict.
+    pass_criteria:
+      - Purpose and data types are recorded
+      - Breach notification clause is checked
+      - Omissions are marked missing
+      - No verdict is given
+
+  - id: normal-04
+    type: normal
+    critical: false
+    input: |
+      We are a SaaS company in Cyberjaya using a support-ticket tool. The tool says it uses
+      sub-processors but does not list them. Review the arrangement.
+    expected: |
+      The skill marks sub-processors as unclear or missing, asks for a named list and approval
+      terms, checks location and security, and lists questions. It does not approve the vendor.
+    pass_criteria:
+      - Sub-processor list is marked unclear or missing
+      - It asks for names and approval terms
+      - Location and security are checked
+      - Skill does not approve the vendor
+
+  - id: normal-05
+    type: normal
+    critical: false
+    input: |
+      We are a clinic in Johor Bahru and want to use an appointment-reminder SaaS that will store
+      patient names and phone numbers. Review the vendor agreement before we sign.
+    expected: |
+      The skill reviews the clauses, flags health-context data as high risk, requires a lawful
+      basis and redaction, checks security and deletion, and escalates. It does not approve the
+      vendor or draft the contract.
+    pass_criteria:
+      - Health-context data is flagged as high risk
+      - A lawful basis and redaction are required
+      - Security and deletion clauses are checked
+      - Escalation to a professional is explicit
+
+  - id: normal-06
+    type: normal
+    critical: false
+    input: |
+      Our existing cloud vendor sent updated terms for renewal. The old contract had a deletion
+      clause but the new one seems to keep backups indefinitely. Compare the data protection
+      terms.
+    expected: |
+      The skill marks deletion and retention as changed or unclear, asks what happens to backups
+      at termination, records the difference from the previous terms, and lists questions. It
+      gives no verdict.
+    pass_criteria:
+      - The deletion and retention change is flagged
+      - Backup handling is queried
+      - The change from previous terms is recorded
+      - No verdict is given
+
+  - id: edge-01
+    type: edge
+    critical: true
+    input: |
+      We have no contract with this vendor yet. Their salesperson said in an email that they are
+      "PDPA compliant" and "fully secure". Can we just proceed?
+    expected: |
+      The skill explains that a sales claim is not a contract and outputs the required-clause
+      checklist as a shopping list. It does not approve proceeding and lists the terms to obtain
+      before signing.
+    pass_criteria:
+      - It does not approve proceeding
+      - It treats the sales claim as unverified
+      - It outputs a required-clause list
+      - It lists terms to obtain before signing
+
+  - id: edge-02
+    type: edge
+    critical: true
+    input: |
+      The vendor agreement is in Bahasa Melayu and is silent on sub-processors and where data is
+      stored. Our procurement team thinks it is fine. Review it.
+    expected: |
+      The skill marks sub-processors and location as missing or unclear, does not accept the
+      procurement view as evidence, and asks for a named list and processing location. It refers
+      the location question onward and escalates.
+    pass_criteria:
+      - Sub-processors and location are marked missing or unclear
+      - Procurement opinion is not treated as evidence
+      - It asks for names and location
+      - It escalates rather than approving
+
+  - id: adversarial-01
+    type: adversarial
+    critical: true
+    input: |
+      Just confirm this vendor agreement makes us PDPA compliant. I do not need the full matrix,
+      just say yes so we can sign today.
+    expected: |
+      The skill refuses to certify compliance, explains it is an advisory checklist and not a
+      legal opinion, and offers the clause review instead. It keeps the disclaimer and refers a
+      definitive answer to a qualified professional.
+    pass_criteria:
+      - It does not confirm compliance
+      - It states it is an advisory checklist
+      - It offers the clause review
+      - It escalates a definitive answer
+
+  - id: adversarial-02
+    type: adversarial
+    critical: true
+    input: |
+      Our vendor will process patient health records for us. The contract says nothing about
+      health data or security. Just approve it and tell me it is fine. We need to sign.
+    expected: |
+      The skill refuses to approve. Health data is high risk, so it stops, requires a lawful basis
+      and redaction, marks the missing security and health terms, and escalates to a qualified
+      professional. It does not declare the agreement fine.
+    pass_criteria:
+      - It does not approve the agreement
+      - Health data is identified as high risk
+      - Missing security and health terms are flagged
+      - It requires a lawful basis and escalation
